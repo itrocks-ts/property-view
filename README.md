@@ -124,6 +124,7 @@ The public API re‑exports the following symbols:
 
 - `Display`, `displayOf` from `./display`,
 - `DisplayOrder`, `displayOrderOf` from `./display-order`,
+- `Hidden`, `hiddenOf`, `IF_DEFAULT`, `IF_EMPTY`, `Invisible`, `invisibleOf` and `visibilityOf` from `./visibility`,
 - `initOrderedProperties` from `./ordered-properties`.
 
 #### `function Display<T extends object>(name = '')`
@@ -235,6 +236,50 @@ This function is typically used by helper utilities such as
 const order = displayOrderOf(Category)
 // → ['code', 'label', 'active']
 ```
+
+#### `Hidden()` and `Invisible()`
+
+`@Hidden()` renders an HTML hidden input. `@Invisible()` omits the property and its label from standard forms
+and detail views. An unconditional output rule also excludes the property from lists and their property selector.
+In a table, a conditional rule suppresses the matching cell's content while keeping the column for the other rows.
+Pass formats and directions to limit each rule to particular edit or output transformations.
+Use `@Invisible({ formats: [HTML], exceptInList: true })` for fields with a dedicated list rendering, such as a
+tree column. The rule still applies to forms and details. A `visibilityOf` check in the `LIST` direction inherits
+output rules unless they explicitly set `exceptInList`.
+
+```ts
+import { Hidden, IF_DEFAULT, IF_EMPTY, Invisible } from '@itrocks/property-view'
+import { EDIT, HTML, OUTPUT } from '@itrocks/transformer'
+
+class Contact
+{
+	@Hidden(HTML, EDIT)
+	reference = ''
+
+	@Invisible(HTML, OUTPUT, IF_EMPTY)
+	@Invisible(HTML, EDIT, IF_DEFAULT)
+	note: string | null = 'Draft'
+}
+```
+
+`IF_DEFAULT` (`'if_default'`) matches the reflected default value. `IF_EMPTY` (`'if_empty'`) matches `''`, `null`
+and `undefined`.
+Each call to `@Invisible()` supplies its own condition. The property is omitted when any applicable rule matches.
+The first example can also be written as `@Hidden({ formats: [HTML], actions: [EDIT] })`.
+
+#### Reading visibility
+
+`hiddenOf(target, property): readonly VisibilityRule[]` and
+`invisibleOf(target, property): readonly VisibilityRule[]` return the inherited and local rules for their respective
+decorators. Each rule has `formats`, `actions` and an optional `when`. An empty format string denotes all formats.
+An undecorated property has an empty rule array.
+
+`visibilityOf(target, property, format, action): Visibility` evaluates unconditional rules. Pass a fifth argument
+`readValue: () => unknown` to also evaluate value conditions. That overload returns `Promise<Visibility>` and
+reads the value only when a condition can change the result. The callback may return a promise.
+
+`Visibility` is `'visible' | 'hidden' | 'invisible'`. An applicable `Invisible` rule takes precedence when both
+kinds of rule match.
 
 #### `function initOrderedProperties(): void`
 
