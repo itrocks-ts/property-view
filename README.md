@@ -296,6 +296,9 @@ orderedProperties(): ReflectProperty<T>[]
 which returns the list of reflected properties, ordered first according to
 `displayOrderOf(type)` and then completed by any remaining properties.
 
+Templates can call `visibleProperties('edit')` or `visibleProperties('output')` for the ordered properties filtered
+by the HTML visibility rules for that view, including conditions on the value.
+
 This wiring is intentionally performed through `// @ts-ignore` so that
 templates (for example in `@itrocks/framework`) can call `orderedProperties()`
 without requiring extra type declarations.
